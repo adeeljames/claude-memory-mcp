@@ -23,3 +23,5 @@ memory.json
 # IDE
 .vscode/
 .idea/
+.venv/
+__pycache__/
