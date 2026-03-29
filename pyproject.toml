@@ -1,0 +1,12 @@
+[project]
+name = "claude-mcp-optimize"
+version = "0.1.0"
+description = "A lightweight memory MCP server for Claude Desktop — remembers conversation context across sessions."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "mcp>=1.26.0",
+]
+
+[project.scripts]
+claude-mcp = "mcp:main"
