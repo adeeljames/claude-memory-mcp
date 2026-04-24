@@ -35,15 +35,15 @@ A lightweight **Model Context Protocol (MCP) server** that gives Claude Desktop 
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/claude-mcp-optimize.git
-cd claude-mcp-optimize
+git clone https://github.com/adeeljames/claude-memory-mcp.git
+cd claude-memory-mcp
 uv sync
 ```
 
 ### 2. Run the MCP Server (for testing)
 
 ```bash
-uv run python mcp.py
+uv run python server.py
 ```
 
 ### 3. Add to Claude Desktop
@@ -64,7 +64,7 @@ Add the following under `mcpServers`:
         "--directory",
         "/absolute/path/to/claude-mcp-optimize",
         "python",
-        "mcp.py"
+        "server.py"
       ]
     }
   }
@@ -80,8 +80,8 @@ Restart Claude Desktop — the `memory-mcp` server will appear in your tools lis
 ## 📁 Project Structure
 
 ```
-claude-mcp-optimize/
-├── mcp.py              # MCP server — all tools defined here
+claude-memory-mcp/
+├── server.py           # MCP server — all tools defined here
 ├── memory.json         # Runtime memory file (auto-created, gitignored)
 ├── pyproject.toml      # uv project config & dependencies
 ├── uv.lock             # Locked dependency graph
@@ -93,7 +93,7 @@ claude-mcp-optimize/
 ## ⚙️ How It Works
 
 ```
-Claude Desktop ──stdio──► mcp.py ──► memory.json
+Claude Desktop ──stdio──► server.py ──► memory.json
                                           │
                          ┌────────────────┘
                          │
@@ -117,3 +117,7 @@ All dependencies are managed by `uv` and pinned in `uv.lock`.
 ## 📄 License
 
 MIT — free to use, modify, and share.
+
+---
+
+Made with love by **[@muhammadadeelai](https://github.com/adeeljames)**

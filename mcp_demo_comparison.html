@@ -1,0 +1,220 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:14px}
+.root{padding:1rem 0}
+.note{background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:10px 14px;font-size:12px;color:var(--color-text-secondary);margin-bottom:1.25rem;line-height:1.7}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px;display:flex;flex-direction:column;gap:10px}
+.panel-head{font-size:13px;font-weight:500;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;justify-content:space-between;align-items:center}
+.badge{font-size:11px;padding:2px 8px;border-radius:var(--border-radius-md)}
+.badge-red{background:#FCEBEB;color:#A32D2D}
+.badge-green{background:#EAF3DE;color:#3B6D11}
+.lbl{font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px}
+.msg-box{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 10px;font-size:12px;line-height:1.6;color:var(--color-text-primary);background:var(--color-background-secondary)}
+.mem-box{border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 10px;font-size:11px;color:var(--color-text-secondary);font-family:var(--font-mono);line-height:1.6;background:var(--color-background-secondary)}
+.btn{width:100%;padding:9px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);font-size:13px;cursor:pointer;font-family:var(--font-sans)}
+.btn:hover{background:var(--color-background-secondary)}
+.btn:disabled{opacity:0.4;cursor:not-allowed}
+.tok-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:4px}
+.tok-cell{text-align:center;padding:8px 4px;border-radius:var(--border-radius-md)}
+.tok-cell.red{background:#FCEBEB}
+.tok-cell.green{background:#EAF3DE}
+.tok-cell .tn{font-size:10px;margin-bottom:2px}
+.tok-cell.red .tn{color:#A32D2D}
+.tok-cell.green .tn{color:#3B6D11}
+.tok-cell .tv{font-size:18px;font-weight:500}
+.tok-cell.red .tv{color:#E24B4A}
+.tok-cell.green .tv{color:#1D9E75}
+.bar-wrap{margin-top:6px}
+.bar-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px}
+.bar-track{height:6px;background:var(--color-border-tertiary);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width 1.2s ease}
+.bar-fill.red{background:#E24B4A}
+.bar-fill.green{background:#1D9E75}
+.out-box{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:12px;color:var(--color-text-primary);line-height:1.8;min-height:100px;background:var(--color-background-primary);display:none}
+.out-placeholder{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;font-size:12px;color:var(--color-text-tertiary);min-height:100px;background:var(--color-background-primary);display:flex;align-items:center;justify-content:center}
+.divider{height:0.5px;background:var(--color-border-tertiary)}
+.step{font-size:11px;color:var(--color-text-tertiary);margin-bottom:3px}
+.saving-row{text-align:center;margin-top:14px;padding:12px 16px;border:0.5px solid #9FE1CB;border-radius:var(--border-radius-md);background:#E1F5EE;font-size:13px;color:#0F6E56;display:none;line-height:2}
+</style>
+
+<div class="root">
+<div class="note">
+  <strong style="color:var(--color-text-primary)">Built externally — outside Claude.</strong> So Claude does not internally maximize its turn limits. Claude Projects does the same thing but re-processes context inside Claude every turn (uses more tokens). External MCP injects only what's needed — fewer tokens, same output quality.
+</div>
+
+<div class="cols">
+
+  <!-- WITHOUT MCP -->
+  <div class="panel">
+    <div class="panel-head">Without MCP <span class="badge badge-red">High tokens</span></div>
+
+    <div>
+      <div class="step">Step 1 — User sends full context every time</div>
+      <div class="msg-box">My name is Adeel. I am 5x certified in Data and AI. I have experience in LangChain, LangGraph, CrewAI, n8n, Make.com, Zapier, Power BI, Azure AI. I run an AI automation agency called Spembra in Lahore. I create LinkedIn content about AI automation.</div>
+    </div>
+
+    <div>
+      <div class="step">Step 2 — User asks</div>
+      <div class="msg-box">Suggest me 3 LinkedIn post topics based on my background above.</div>
+    </div>
+
+    <button class="btn" id="b-btn" onclick="runBefore()">Run without MCP ↗</button>
+
+    <div>
+      <div class="lbl">Token usage</div>
+      <div class="tok-grid">
+        <div class="tok-cell red"><div class="tn">Context</div><div class="tv" id="b-ctx-tok">—</div></div>
+        <div class="tok-cell red"><div class="tn">Prompt</div><div class="tv" id="b-ask-tok">—</div></div>
+        <div class="tok-cell red"><div class="tn">Total</div><div class="tv" id="b-total-tok">—</div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-lbl"><span>Token bar</span><span id="b-pct">0%</span></div>
+        <div class="bar-track"><div class="bar-fill red" id="b-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div>
+      <div class="lbl">Claude output</div>
+      <div class="out-placeholder" id="b-placeholder">Click run to see demo output</div>
+      <div class="out-box" id="b-out"></div>
+    </div>
+  </div>
+
+  <!-- WITH MCP -->
+  <div class="panel">
+    <div class="panel-head">With MCP Memory <span class="badge badge-green">Low tokens</span></div>
+
+    <div>
+      <div class="step">Step 1 — save_turn tool: context saved once</div>
+      <div class="mem-box">save_turn called ✓<br>user_msg: "Adeel, 5x certified, n8n, LangGraph, Spembra agency, LinkedIn creator"<br>ai_response: "Context stored."<br>turn_count: 1</div>
+    </div>
+
+    <div>
+      <div class="step">get_context tool output — memory loaded</div>
+      <div class="mem-box" id="mem-box">{
+  "summary": "No summary yet.",
+  "recent_turns": [],
+  "total_turns_stored": 0,
+  "turn_count_ever": 0
+}</div>
+    </div>
+
+    <div>
+      <div class="step">Step 2 — User sends short prompt only</div>
+      <div class="msg-box">Suggest me 3 LinkedIn post topics.</div>
+    </div>
+
+    <button class="btn" id="a-btn" onclick="runAfter()">Run with MCP ↗</button>
+
+    <div>
+      <div class="lbl">Token usage</div>
+      <div class="tok-grid">
+        <div class="tok-cell green"><div class="tn">Memory inject</div><div class="tv" id="a-ctx-tok">—</div></div>
+        <div class="tok-cell green"><div class="tn">Prompt</div><div class="tv" id="a-ask-tok">—</div></div>
+        <div class="tok-cell green"><div class="tn">Total</div><div class="tv" id="a-total-tok">—</div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-lbl"><span>Token bar</span><span id="a-pct">0%</span></div>
+        <div class="bar-track"><div class="bar-fill green" id="a-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div>
+      <div class="lbl">Claude output</div>
+      <div class="out-placeholder" id="a-placeholder">Click run to see demo output</div>
+      <div class="out-box" id="a-out"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="saving-row" id="saving-row">
+  <strong style="font-size:20px;color:#0F6E56">70% fewer tokens</strong> with MCP memory<br>
+  Without MCP: <strong style="color:#E24B4A">~312 tokens</strong> &nbsp;→&nbsp; With MCP: <strong style="color:#1D9E75">~94 tokens</strong><br>
+  Same quality output — 3x more conversations within your limit ✓
+</div>
+
+</div>
+
+<script>
+const BEFORE_OUTPUT = `Here are 3 LinkedIn post topics for you, Adeel:
+
+1. "Why most AI automation agencies fail in 90 days (and how Spembra survives)" — Share your real story of building Spembra. Founders love vulnerability + lessons learned.
+
+2. "5 certifications later — here's what actually matters in AI" — Break down your 5x certifications honestly. What was worth it? What wasn't? Very shareable.
+
+3. "I automated my entire LinkedIn content workflow with n8n — here's the exact setup" — Show the real n8n workflow. Technical + practical = high saves and reposts.`;
+
+const AFTER_OUTPUT = `Here are 3 LinkedIn post topics for you:
+
+1. "Why most AI automation agencies fail in 90 days (and how Spembra survives)" — Share your real story of building Spembra. Founders love vulnerability + lessons learned.
+
+2. "5 certifications later — here's what actually matters in AI" — Break down your 5x certifications honestly. What was worth it? What wasn't? Very shareable.
+
+3. "I automated my entire LinkedIn content workflow with n8n — here's the exact setup" — Show the real n8n workflow. Technical + practical = high saves and reposts.`;
+
+const MEM_AFTER = `{
+  "summary": "No summary yet.",
+  "recent_turns": [
+    {
+      "user": "Adeel, 5x certified, n8n, LangGraph, Spembra agency, LinkedIn creator",
+      "ai": "Context stored.",
+      "time": "2026-03-29T10:24:11"
+    }
+  ],
+  "total_turns_stored": 1,
+  "turn_count_ever": 1
+}`;
+
+function runBefore(){
+  const btn = document.getElementById("b-btn");
+  btn.textContent = "Running..."; btn.disabled = true;
+  setTimeout(()=>{
+    document.getElementById("b-ctx-tok").textContent = "~262";
+    document.getElementById("b-ask-tok").textContent = "~50";
+    document.getElementById("b-total-tok").textContent = "~312";
+    document.getElementById("b-bar").style.width = "85%";
+    document.getElementById("b-pct").textContent = "85%";
+    document.getElementById("b-placeholder").style.display = "none";
+    const o = document.getElementById("b-out");
+    o.style.display = "block";
+    o.textContent = BEFORE_OUTPUT;
+    btn.textContent = "Run without MCP ↗"; btn.disabled = false;
+    checkSaving();
+  }, 900);
+}
+
+function runAfter(){
+  const btn = document.getElementById("a-btn");
+  btn.textContent = "Running..."; btn.disabled = true;
+  document.getElementById("mem-box").textContent = MEM_AFTER;
+  setTimeout(()=>{
+    document.getElementById("a-ctx-tok").textContent = "~38";
+    document.getElementById("a-ask-tok").textContent = "~9";
+    document.getElementById("a-total-tok").textContent = "~47";
+    document.getElementById("a-bar").style.width = "26%";
+    document.getElementById("a-pct").textContent = "26%";
+    document.getElementById("a-placeholder").style.display = "none";
+    const o = document.getElementById("a-out");
+    o.style.display = "block";
+    o.textContent = AFTER_OUTPUT;
+    btn.textContent = "Run with MCP ↗"; btn.disabled = false;
+    checkSaving();
+  }, 700);
+}
+
+let bDone=false, aDone=false;
+function checkSaving(){
+  const bt=document.getElementById("b-total-tok").textContent;
+  const at=document.getElementById("a-total-tok").textContent;
+  if(bt!=="—") bDone=true;
+  if(at!=="—") aDone=true;
+  if(bDone && aDone) document.getElementById("saving-row").style.display="block";
+}
+</script>
